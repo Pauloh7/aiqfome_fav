@@ -1,0 +1,103 @@
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from sqlalchemy.sql import text
+from aiqfome_fav.create_connection import get_session_db
+from typing import List
+from aiqfome_fav.api.schema import ClienteInputOutput, ClienteSearch,ClienteUpdate
+from aiqfome_fav.dal import crud
+from fastapi import APIRouter
+
+
+router = APIRouter()
+
+
+@router.post("/cliente")
+async def create_cliente(
+    cliente: ClienteInputOutput,
+    db_session: Session = Depends(get_session_db),
+) -> ClienteInputOutput:
+    """
+    Rota de criação de cliente
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a criação.
+        Cliente: Schema do cliente a ser criado.
+    Returns:
+        ClienteInputOutput: O objeto do schema.cliente criado.
+    """
+
+    return crud.create_cliente(
+        db_session,
+        cliente.nome,
+        cliente.email,
+    )
+
+
+@router.post("/cliente_list", response_model=List[ClienteInputOutput])
+async def list_clientes(
+    cliente: ClienteSearch, db_session: Session = Depends(get_session_db)
+) -> List[ClienteInputOutput]:
+    """
+    Rota que lista Clientes do banco de dados tendo como opção buscar pelo nome
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a busca.
+        nome (str): Nome do cliente a ser buscado.
+    Returns:
+        list[ClienteInputOutput]: Uma lista de clientes no formato schema.cliente procurados no banco.
+    """
+
+    return crud.list_clientes(db_session, cliente.nome)
+
+
+@router.delete("/cliente/{email:path}")
+async def delete_cliente(
+    documento: str,
+    db_session: Session = Depends(get_session_db),
+) -> dict:
+    """
+    Rota que deleta um cliente existente no banco
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a deleção.
+        documento (str): O documento do cliente a ser deletado.
+    Returns:
+        ClienteInputOutput: O objeto cliente deletado no formato schema.ClienteInputOutput.
+    """
+
+    return crud.delete_cliente(db_session, documento)
+
+
+@router.patch("/cliente/{email:path}")
+async def update_cliente(
+    documento: str,
+    cliente: ClienteUpdate,
+    db_session: Session = Depends(get_session_db),
+) -> ClienteInputOutput:
+    """
+    Atualiza um cliente existente no banco de dados.
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a atualização.
+        documento (str): O documento do cliente a ser atualizado.
+        cliente_update (schema.ClienteUpdate): Input com os dados solicitados para atualização.
+    Returns:
+        ClienteInputOutput: O objeto cliente atualizado.
+    """
+
+    return crud.update_cliente(db_session, documento, cliente)
+
+
+@router.get("/cliente/{email:path}")
+async def search_email(
+    documento: str,
+    db_session: Session = Depends(get_session_db),
+) -> ClienteInputOutput:
+    """
+    Busca clientes pelo CPF ou CNPJ.
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a busca.
+        documento (str): documento usado para busca.
+    Returns:
+        ClienteInputOutput: O objeto cliente buscado no formato schema.ClienteInputOutput.
+    Raises:
+        ClienteNotFoundError: Se nenhum cliente for encontrado.
+        DocumentoInvalidError: Se o documento for invalido.
+    """
+    return crud.search_email(db_session, documento)
