@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
 from aiqfome_fav.create_connection import get_session_db
-from aiqfome_fav.models import Cliente
-from security.utils import hash_api_key, constant_time_equals
+from aiqfome_fav.models.cliente import Cliente
+from aiqfome_fav.api.security.utils import hash_api_key, constant_time_equals
 
 # aceitar via header OU query
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)

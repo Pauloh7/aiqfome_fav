@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
 from aiqfome_fav.create_connection import get_session_db
 import uvicorn
-from src.aiqfome_fav.api.router import router
+from aiqfome_fav.api.router import router
 from datetime import timedelta
 
 app = FastAPI()

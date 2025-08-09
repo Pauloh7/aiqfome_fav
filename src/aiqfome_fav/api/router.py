@@ -6,7 +6,7 @@ from typing import List
 from aiqfome_fav.api.schema import ClienteInputOutput, ClienteSearch,ClienteUpdate
 from aiqfome_fav.dal import crud
 from fastapi import APIRouter
-from aiqfome_fav.api.security import (get_current_user,require_roles,CurrentUser)
+from src.aiqfome_fav.api.security.security import (get_current_user,require_roles,CurrentUser)
 
 router = APIRouter()
 

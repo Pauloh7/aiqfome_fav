@@ -1,7 +1,6 @@
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-import src.aiqfome_fav.models.cliente
 import src.aiqfome_fav.models.favoritos
 from src.aiqfome_fav.models.base import Base
 from alembic import context

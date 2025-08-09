@@ -27,6 +27,8 @@ services:
     command: sh docker-entrypoint.sh
     env_file: 
       - .env
+    environment:
+      PYTHONPATH: /app/src
     ports:
       - "8000:8000"
   db_test:
