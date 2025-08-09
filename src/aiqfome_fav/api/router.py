@@ -6,7 +6,7 @@ from typing import List
 from aiqfome_fav.api.schema import ClienteInputOutput, ClienteSearch,ClienteUpdate
 from aiqfome_fav.dal import crud
 from fastapi import APIRouter
-
+from aiqfome_fav.api.security import (get_current_user,require_roles,CurrentUser)
 
 router = APIRouter()
 
@@ -15,6 +15,7 @@ router = APIRouter()
 async def create_cliente(
     cliente: ClienteInputOutput,
     db_session: Session = Depends(get_session_db),
+    _user: CurrentUser = Depends(require_roles("write:cliente")),
 ) -> ClienteInputOutput:
     """
     Rota de criação de cliente
@@ -34,7 +35,8 @@ async def create_cliente(
 
 @router.post("/cliente_list", response_model=List[ClienteInputOutput])
 async def list_clientes(
-    cliente: ClienteSearch, db_session: Session = Depends(get_session_db)
+    cliente: ClienteSearch, db_session: Session = Depends(get_session_db),
+    _user: CurrentUser = Depends(require_roles("write:cliente")),
 ) -> List[ClienteInputOutput]:
     """
     Rota que lista Clientes do banco de dados tendo como opção buscar pelo nome
@@ -52,6 +54,7 @@ async def list_clientes(
 async def delete_cliente(
     documento: str,
     db_session: Session = Depends(get_session_db),
+    _user: CurrentUser = Depends(require_roles("write:cliente")),
 ) -> dict:
     """
     Rota que deleta um cliente existente no banco
@@ -70,6 +73,7 @@ async def update_cliente(
     documento: str,
     cliente: ClienteUpdate,
     db_session: Session = Depends(get_session_db),
+    _user: CurrentUser = Depends(require_roles("write:cliente")),
 ) -> ClienteInputOutput:
     """
     Atualiza um cliente existente no banco de dados.
@@ -88,6 +92,7 @@ async def update_cliente(
 async def search_email(
     documento: str,
     db_session: Session = Depends(get_session_db),
+    _user: CurrentUser = Depends(require_roles("write:cliente")),
 ) -> ClienteInputOutput:
     """
     Busca clientes pelo CPF ou CNPJ.

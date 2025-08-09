@@ -9,6 +9,7 @@ from aiqfome_fav.api.exceptions import (
 from aiqfome_fav.api import schema
 import re
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from src.aiqfome_fav.security.utils import generate_api_key, hash_api_key
 
 
 def email_validate(email: str) -> str:
@@ -29,7 +30,8 @@ def email_validate(email: str) -> str:
 def create_cliente(
     db: Session,
     nome: str,
-    email:str
+    email:str,
+    roles: list[str] | None = None
 ) -> Cliente:
     """
     Cria um cliente no banco de dados
@@ -47,9 +49,13 @@ def create_cliente(
     if not valid_email:
         raise ClienteIntegrityError (msg ="O e-mail inserido não é um e-mail válido!")
 
-    new_cliente = Cliente(
+    api_key = generate_api_key()
+    
+    cliente = Cliente(
         nome=nome,
-        email=email
+        email=email,
+        api_key_hash=hash_api_key(api_key),
+        roles=roles or [],
     )
 
     try:
