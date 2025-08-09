@@ -32,7 +32,7 @@ async def get_current_user(
     cliente: Cliente | None = db.query(Cliente).filter(Cliente.api_key == candidate).first()
     if not cliente:
         raise HTTPException(status_code=401, detail="API key inválida.")
-    return CurrentUser(id=cliente.id, nome=cliente.nome, email=cliente.email, roles=cliente.roles or [])
+    return CurrentUser(nome=cliente.nome, email=cliente.email, roles=cliente.roles or [])
 
 def require_roles(*required: str) -> Callable[[CurrentUser], CurrentUser]:
     def _dep(user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
