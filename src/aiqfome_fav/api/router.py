@@ -30,6 +30,8 @@ async def create_cliente(
         db_session,
         cliente.nome,
         cliente.email,
+        cliente.api_key,
+        
     )
 
 

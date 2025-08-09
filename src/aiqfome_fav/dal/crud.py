@@ -9,7 +9,7 @@ from aiqfome_fav.api.exceptions import (
 from aiqfome_fav.api import schema
 import re
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from src.aiqfome_fav.api.security.utils import generate_api_key, hash_api_key
+from src.aiqfome_fav.api.security.utils import generate_api_key
 
 
 def email_validate(email: str) -> str:
@@ -54,7 +54,7 @@ def create_cliente(
     cliente = Cliente(
         nome=nome,
         email=email,
-        api_key_hash=hash_api_key(api_key),
+        api_key=api_key,
         roles=roles or [],
     )
 

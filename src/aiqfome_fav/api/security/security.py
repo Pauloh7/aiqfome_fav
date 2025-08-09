@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from aiqfome_fav.create_connection import get_session_db
 from aiqfome_fav.models.cliente import Cliente
-from aiqfome_fav.api.security.utils import hash_api_key, constant_time_equals
+import uuid
 
 # aceitar via header OU query
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
@@ -28,9 +28,9 @@ async def get_current_user(
     api_key: str = Depends(_resolve_api_key),
     db: Session = Depends(get_session_db),
 ) -> CurrentUser:
-    candidate = hash_api_key(api_key)
-    cliente: Cliente | None = db.query(Cliente).filter(Cliente.api_key_hash == candidate).first()
-    if not cliente or not constant_time_equals(cliente.api_key_hash, candidate):
+    candidate = api_key
+    cliente: Cliente | None = db.query(Cliente).filter(Cliente.api_key == candidate).first()
+    if not cliente:
         raise HTTPException(status_code=401, detail="API key inválida.")
     return CurrentUser(id=cliente.id, nome=cliente.nome, email=cliente.email, roles=cliente.roles or [])
 

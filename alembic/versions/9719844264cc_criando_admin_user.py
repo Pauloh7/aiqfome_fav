@@ -10,6 +10,7 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from sqlalchemy import text
 import os, secrets, hashlib, json
+import uuid
 
 
 revision: str = '9719844264cc'
@@ -17,9 +18,6 @@ down_revision: Union[str, Sequence[str], None] = '675d7b498e84'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-
-def hash_api_key(api_key: str) -> str:
-    return hashlib.sha256((api_key).encode()).hexdigest()
 
 def upgrade():
     conn = op.get_bind()
@@ -34,20 +32,19 @@ def upgrade():
         print(f"[seed-admin] Já existe admin com email {admin_email}. Nada a fazer.")
         return
 
-    api_key = secrets.token_urlsafe(32)
-    api_key_hash = hash_api_key(api_key)
+    api_key = str(uuid.uuid4())
 
     roles_json = json.dumps(["admin"])  # <-- preparar o JSON
 
     conn.execute(
         text("""
-            INSERT INTO cliente (nome, email, api_key_hash, roles)
-            VALUES (:nome, :email, :api_key_hash, CAST(:roles AS JSONB))
+            INSERT INTO cliente (nome, email, api_key, roles)
+            VALUES (:nome, :email, :api_key, CAST(:roles AS JSONB))
         """),
         {
             "nome": admin_nome,
             "email": admin_email,
-            "api_key_hash": api_key_hash,
+            "api_key": api_key,
             "roles": roles_json,
         },
     )

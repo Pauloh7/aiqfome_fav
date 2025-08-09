@@ -9,6 +9,6 @@ class Cliente(Base):
     nome = Column(String(50), nullable=False)
     email = Column(String(50), nullable=False, primary_key=True)
     
-    api_key_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
+    api_key: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
 
     roles: Mapped[list[str] | None] = mapped_column(JSON, default=list)
