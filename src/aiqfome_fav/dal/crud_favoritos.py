@@ -2,30 +2,60 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
 from aiqfome_fav.models.favoritos import Favoritos
 from aiqfome_fav.api.exceptions  import FavoritosNotUnique,FavoritosNotFound,DeleteError
-from aiqfome_fav.api.services.fakestore import fetch_product
+from aiqfome_fav.api.services.fakestore import fetch_produto,list_produtos
+from typing import Any
 
-def get_by_client_and_product(db: Session, cliente_id: int, product_id: int) -> Favoritos | None:
+def get_by_cliente_and_produto(db: Session, cliente_email: int, product_id: int) -> Favoritos | None:
+    """
+    Consulta favoritos a partir do email do cliente e id do produto
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a deleção.
+        cliente_email (str): O email do cliente a ser consultado.
+    Returns:
+        Favoritos: O objeto favoritos encontrado.
+    """
     return db.execute(
-        select(Favoritos).where(Favoritos.cliente_id == cliente_id, Favoritos.product_id == product_id)
+        select(Favoritos).where(Favoritos.cliente_email == cliente_email, Favoritos.product_id == product_id)
     ).scalar_one_or_none()
 
-def list_by_client(db: Session, cliente_id: int) -> list[Favoritos]:
+def list_by_cliente(db: Session, cliente_email: int) -> list[Favoritos]:
+    """
+    Lista favoritos pelo cliente.
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a deleção.
+        cliente_email (str): O email do cliente a ser consultado.
+    Returns:
+        list[Favoritos]: A lista de objetos favoritos encontrados.
+    """
     return db.execute(
-        select(Favoritos).where(Favoritos.cliente_id == cliente_id).order_by(Favoritos.id.desc())
+        select(Favoritos).where(Favoritos.cliente_email == cliente_email).order_by(Favoritos.id.desc())
     ).scalars().all()
 
-def create_from_product(db: Session, cliente_id: int, product: int) -> Favoritos:
-    if get_by_client_and_product(db, cliente_id, product):
-        return FavoritosNotUnique()
+def list_produto()-> list[dict[str, Any]]:
+    """
+    Lista produtos que podem ser colocados como favoritos
+    Args:
+    Returns:
+        list[dict]: A lista de produtos encontrados na apifakestore.
+    """
+    return list_produtos()
 
-    product = fetch_product(product)
+def create_from_produto(db: Session, cliente_email: int, product: dict,rating:dict) -> Favoritos:
+    """
+    Cria favorito a partir de produto
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a deleção.
+        cliente_email (str): O email do cliente a ser consultado.
+        product: produto a ser adicionado a favorito
+        rating: reviews do produto
+    Returns:
+        Favoritos: objetos favoritos criados.
+    """
+    if get_by_cliente_and_produto(db, cliente_email, product["id"]):
+        raise FavoritosNotUnique()
 
-    if not product:
-            return FavoritosNotFound()
-    
-    rating = product.get("rating") or {}
     fav = Favoritos(
-        cliente_id=cliente_id,
+        cliente_email=cliente_email,
         product_id=product["id"],
         title=product["title"],
         image=product.get("image"),
@@ -38,10 +68,19 @@ def create_from_product(db: Session, cliente_id: int, product: int) -> Favoritos
     db.refresh(fav)
     return fav
 
-def delete_by_client_and_product(db: Session, cliente_id: int, product_id: int) -> bool:
+def delete_by_cliente_and_produto(db: Session, cliente_email: int, product_id: int) -> bool:
+    """
+    Deleta favorito a partir de cliente e produto
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a deleção.
+        cliente_email (str): O email do cliente a ser consultado.
+        product_id:id do produto a ser deletado dos favorito
+    Returns:
+        bool:true se sucesso false se nao
+    """
     try:
         res = db.execute(
-            delete(Favoritos).where(Favoritos.cliente_id == cliente_id, Favoritos.product_id == product_id)
+            delete(Favoritos).where(Favoritos.cliente_email == cliente_email, Favoritos.product_id == product_id)
         )
         db.commit()
     except Exception as e:

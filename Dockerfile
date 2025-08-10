@@ -17,15 +17,22 @@ COPY . /app/
 # Garantir que o Poetry reconhece o pacote
 RUN poetry install --no-interaction --no-root
 
-# Adicionar o script de entrada
-COPY docker-entrypoint.sh /usr/local/bin/
+
+
+
+# Copia o entrypoint para um caminho fixo do sistema
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
+# Normaliza EOL e concede execução
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+ && chmod +x /usr/local/bin/docker-entrypoint.sh
+
+
 
 ENV PYTHONPATH=/app/src
 # Tornar o script executável
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Definir o script como o ponto de entrada do contêiner
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-
 # Expor a porta do FastAPI
 EXPOSE 8000

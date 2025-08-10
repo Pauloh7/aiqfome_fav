@@ -13,12 +13,11 @@ from src.aiqfome_fav.api.security.utils import generate_api_key
 
 def email_validate(email: str) -> str:
     """
-    Identifica se o documento é CPF ou CNJP e valida o mesmo
+    Identifica se o email é valido
     Args:
-        documento (str): O documento do cliente a ser atualizado.
+        email (str): O email do cliente a ser validado.
     Returns:
-        str: CPF ou CNPJ dependendo de qual for o documento e se validado
-        None: Se documento invalido
+        booleano: retorna True para email valido e False para email invalido.
     """
     if re.match(r"[^@]+@[^@]+\.[^@]+", email):
         return True
@@ -37,10 +36,12 @@ def create_cliente(
     Args:
         db (Session): A sessão do banco de dados a ser usada para a criação.
         nome (str): Nome do cliente a ser criado.
+        email: email do cliente
+        roles: roles que o cliente pertence
     Returns:
         Cliente: O objeto cliente criado.
     Raises:
-        DocumentoInvalidError: Se documento enviado for invalido.
+        ClienteIntegrityError: Se email enviado for invalido.
         ClienteIntegrityError: Se houver um erro de integridade durante a criação.
     """
     valid_email = email_validate(email)
@@ -89,10 +90,10 @@ def list_clientes(db: Session, nome: str = None) -> list[Cliente]:
 
 def search_email(db: Session, email: str) -> Cliente:
     """
-    Busca clientes pelo CPF ou CNPJ.
+    Busca clientes pelo email.
     Args:
         db (Session): A sessão do banco de dados a ser usada para a busca.
-        documento (str): documento usado para busca.
+        email (str): email usado para busca.
     Returns:
         cliente: O cliente buscado.
     Raises:
@@ -100,7 +101,7 @@ def search_email(db: Session, email: str) -> Cliente:
     """
     valid_email = email_validate(email)
     if not valid_email:
-        raise DocumentoInvalidError("O e-mail inserido não é um e-mail válido!")
+        raise DatabaseError("O e-mail inserido não é um e-mail válido!")
     cliente = db.query(Cliente).filter(Cliente.email == email).first()
     if not cliente:
         raise ClienteNotFoundError("Cliente não encontrado")
@@ -114,12 +115,12 @@ def update_cliente(
     Atualiza um cliente existente no banco de dados.
     Args:
         db (Session): A sessão do banco de dados a ser usada para a atualização.
-        documento (str): O documento do cliente a ser atualizado.
+        email (str): O email do cliente a ser atualizado.
         cliente_update (schema.ClienteUpdate): Input com os dados solicitados para atualização.
     Returns:
         Cliente: O objeto cliente atualizado.
     Raises:
-        ClienteNotFoundError: Se nenhum cliente com o documento fornecido for encontrado.
+        ClienteNotFoundError: Se nenhum cliente com o email fornecido for encontrado.
         DatabaseError: Se houver um erro de banco de dados durante a atualização.
     """
     cliente = db.query(Cliente).filter(Cliente.email == email).first()
@@ -144,7 +145,7 @@ def delete_cliente(db: Session, email: str) -> dict:
     Deleta um cliente existente no banco
     Args:
         db (Session): A sessão do banco de dados a ser usada para a deleção.
-        documento (str): O documento do cliente a ser deletado.
+        email (str): O email do cliente a ser deletado.
     Returns:
         Cliente: O objeto cliente deletado.
     Raises:

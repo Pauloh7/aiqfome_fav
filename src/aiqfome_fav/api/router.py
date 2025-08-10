@@ -3,12 +3,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
 from aiqfome_fav.create_connection import get_session_db
 from typing import List
-from aiqfome_fav.api.schema import ClienteInputOutput, ClienteSearch,ClienteUpdate
+from aiqfome_fav.api.schema import ClienteInputOutput, ClienteSearch,ClienteUpdate,FavoritoAdd, FavoritoOut,ProdutoOut
 from src.aiqfome_fav.dal import crud_cliente
 from fastapi import APIRouter,Depends, HTTPException, status
 from src.aiqfome_fav.api.security.security import (get_current_user,require_roles,CurrentUser) 
-from aiqfome_fav.api.schema import FavoritoAdd, FavoritoOut
-from aiqfome_fav.dal import crud_favoritos as favoritos_dal
+from aiqfome_fav.dal import crud_favoritos
+from aiqfome_fav.api.exceptions  import FavoritosNotUnique,FavoritosNotFound,DeleteError
+from aiqfome_fav.api.services.fakestore import fetch_produto,list_produtos
 
 router = APIRouter()
 
@@ -32,7 +33,7 @@ async def create_cliente(
         db_session,
         cliente.nome,
         cliente.email,
-        cliente.api_key,
+        cliente.roles,
 
     )
 
@@ -56,7 +57,7 @@ async def list_clientes(
 
 @router.delete("/cliente/{email:path}")
 async def delete_cliente(
-    documento: str,
+    email: str,
     db_session: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("admin:cliente")),
 ) -> dict:
@@ -66,15 +67,15 @@ async def delete_cliente(
         db (Session): A sessão do banco de dados a ser usada para a deleção.
         documento (str): O documento do cliente a ser deletado.
     Returns:
-        ClienteInputOutput: O objeto cliente deletado no formato schema.ClienteInputOutput.
+        dict: Mensagem de cliente deletado
     """
 
-    return crud_cliente.delete_cliente(db_session, documento)
+    return crud_cliente.delete_cliente(db_session, email)
 
 
 @router.patch("/cliente/{email:path}")
 async def update_cliente(
-    documento: str,
+    email: str,
     cliente: ClienteUpdate,
     db_session: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
@@ -83,54 +84,98 @@ async def update_cliente(
     Atualiza um cliente existente no banco de dados.
     Args:
         db (Session): A sessão do banco de dados a ser usada para a atualização.
-        documento (str): O documento do cliente a ser atualizado.
+        email (str): O email do cliente a ser atualizado.
         cliente_update (schema.ClienteUpdate): Input com os dados solicitados para atualização.
     Returns:
         ClienteInputOutput: O objeto cliente atualizado.
     """
 
-    return crud_cliente.update_cliente(db_session, documento, cliente)
+    return crud_cliente.update_cliente(db_session, email, cliente)
 
 
 @router.get("/cliente/{email:path}")
 async def search_email(
-    documento: str,
+    email: str,
     db_session: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
 ) -> ClienteInputOutput:
     """
-    Busca clientes pelo CPF ou CNPJ.
+    Busca clientes por email.
     Args:
         db (Session): A sessão do banco de dados a ser usada para a busca.
-        documento (str): documento usado para busca.
+        email (str): email usado para busca.
     Returns:
         ClienteInputOutput: O objeto cliente buscado no formato schema.ClienteInputOutput.
     Raises:
         ClienteNotFoundError: Se nenhum cliente for encontrado.
-        DocumentoInvalidError: Se o documento for invalido.
+        DatabaseError: Se o email for invalido.
     """
-    return crud_cliente.search_email(db_session, documento)
+    return crud_cliente.search_email(db_session, email)
 
 @router.get("/favoritos", response_model=list[FavoritoOut])
 async def list_favoritos(
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
-):
-    return favoritos_dal.list_by_client(db, _user.id)
+)->list[FavoritoOut]:
+    """
+    Lista favoritos pelo cliente
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a busca.
+        _user: Usuario que fez a requisição
+    Returns:
+        FavoritoOut: O objeto favorito buscado no formato schema.FavoritoOut.
+    """
+    return crud_favoritos.list_by_cliente(db, _user.email)
+
+
+@router.get("/favoritos/produtos", response_model=list[ProdutoOut])
+async def list_produtos(
+    db: Session = Depends(get_session_db),
+    _user: CurrentUser = Depends(require_roles("user:cliente")),
+)->list[ProdutoOut]:
+    """
+    Lista produtos que podem ser colocados como favoritos
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a busca.
+        _user: Usuario que fez a requisição
+    Returns:
+        ProdutoOut: O objeto produto buscado no formato schema.ProdutoOut.
+    """ 
+    return await crud_favoritos.list_produto()
 
 @router.post("/favoritos", response_model=FavoritoOut, status_code=201,)
 async def add_favorito(
     body: FavoritoAdd,
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
-):
-    return favoritos_dal.create_from_product(db, _user.id,body.product_id)
+)->FavoritoOut:
+    """
+    Adiciona favorito a cliente pelo email
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a busca.
+        _user: Usuario que fez a requisição
+        body: parametros id do produto a ser adicionado e email do cliente
+    Returns:
+        FavoritoOut: O objeto favorito buscado no formato schema.FavoritoOut.
+    """ 
+    product = await fetch_produto(body.product_id)
+    rating = product.get("rating") or {}
+    if not product:
+            raise FavoritosNotFound()
+    return crud_favoritos.create_from_produto(db, body.email,product,rating)
 
-@router.delete("favoritos/{product_id}", status_code=204,)
+@router.delete("/favoritos/{product_id}", status_code=204,)
 async def remove_favorito(
     product_id: int,
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
 ):
-    return favoritos_dal.delete_by_client_and_product(db, _user.id, product_id)
+    """
+    Deleta favorito do cliente que fez a requisição
+    Args:
+        db (Session): A sessão do banco de dados a ser usada para a busca.
+        _user: Usuario que fez a requisição
+        product_id: id do produto a ser retirado dos favoritos.
+    """ 
+    return crud_favoritos.delete_by_cliente_and_produto(db, _user.email, product_id)
         

@@ -8,7 +8,7 @@ class ClienteInputOutput(BaseModel):
 
     nome: str
     email: str
-    api_key: Optional[str] = None
+    roles: list[str]
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -26,6 +26,7 @@ class ClienteUpdate(BaseModel):
 
 class FavoritoAdd(BaseModel):
     product_id: int = Field(gt=0)
+    email:str
 
 class FavoritoOut(BaseModel):
     product_id: int
@@ -34,3 +35,17 @@ class FavoritoOut(BaseModel):
     price: float
     review_rate: float | None = None
     review_count: int | None = None
+
+
+class Rating(BaseModel):
+    rate: float | None = None
+    count: int | None = None
+
+class ProdutoOut(BaseModel):
+    id: int
+    title: str
+    price: float
+    description: str
+    category: str
+    image: str | None = None
+    rating: Rating | None = None

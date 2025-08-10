@@ -1,8 +1,8 @@
-"""criando admin user
+"""adicionar admin
 
-Revision ID: 9719844264cc
-Revises: 675d7b498e84
-Create Date: 2025-08-09 20:53:13.890904
+Revision ID: b8d0f0eea106
+Revises: ee1085a9780e
+Create Date: 2025-08-10 17:16:12.738396
 
 """
 from alembic import op
@@ -13,15 +13,17 @@ import os, secrets, hashlib, json
 import uuid
 
 
-revision: str = '9719844264cc'
-down_revision: Union[str, Sequence[str], None] = '675d7b498e84'
+
+# revision identifiers, used by Alembic.
+revision: str = 'b8d0f0eea106'
+down_revision: Union[str, Sequence[str], None] = 'ee1085a9780e'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade():
     conn = op.get_bind()
-    admin_email = os.getenv("SEED_ADMIN_EMAIL", "admin@local")
+    admin_email = os.getenv("SEED_ADMIN_EMAIL", "admin@local.com")
     admin_nome  = os.getenv("SEED_ADMIN_NAME", "Admin")
 
     exists = conn.execute(
@@ -34,7 +36,7 @@ def upgrade():
 
     api_key = str(uuid.uuid4())
 
-    roles_json = json.dumps(["admin", "user"])  # <-- preparar o JSON
+    roles_json = json.dumps(["admin:cliente", "user:cliente"])  # <-- preparar o JSON
 
     conn.execute(
         text("""
