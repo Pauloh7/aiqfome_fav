@@ -13,7 +13,7 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 api_key_query  = APIKeyQuery(name="api_key", auto_error=False)
 
 class CurrentUser(BaseModel):
-    id: int; nome: str; email: str; roles: list[str] = []
+    nome: str; email: str; roles: list[str] = []
 
 async def _resolve_api_key(
     key1: Optional[str] = Depends(api_key_header),

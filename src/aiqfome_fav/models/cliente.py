@@ -12,4 +12,4 @@ class Cliente(Base):
     api_key: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
 
     roles: Mapped[list[str] | None] = mapped_column(JSON, default=list)
-    favoritos = relationship("Favorito", back_populates="cliente")
+    favoritos = relationship("Favoritos", back_populates="cliente")

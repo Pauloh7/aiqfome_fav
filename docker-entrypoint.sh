@@ -8,4 +8,4 @@ poetry run alembic upgrade head
 
 # Iniciar o Uvicorn
 echo "Iniciando o FastAPI com Uvicorn..."
-poetry run uvicorn aiqfome_fav.api.app:app --host 0.0.0.0 --port 8000
+poetry run uvicorn aiqfome_fav.api.app:app --host 0.0.0.0 --port 8000 --reload

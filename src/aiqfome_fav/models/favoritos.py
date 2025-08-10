@@ -23,4 +23,4 @@ class Favoritos(Base):
     review_rate: Mapped[float | None] = mapped_column(Numeric(3, 1), nullable=True)
     review_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
-    cliente = relationship("Cliente", backref="favoritos")
+    cliente = relationship("Cliente", back_populates="favoritos")
