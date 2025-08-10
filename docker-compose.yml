@@ -31,16 +31,5 @@ services:
       PYTHONPATH: /app/src
     ports:
       - "8000:8000"
-  db_test:
-    image: postgres:latest
-    container_name: banco_aiqfome_fav_teste
-    restart: always
-    ports:
-      - "5436:5432"  # Porta diferente para o banco de testes
-    environment:
-      POSTGRES_USER: test_user
-      POSTGRES_PASSWORD: test_password
-      POSTGRES_DB: test_aiqfome_fav
-
 volumes:
   postgres_data:

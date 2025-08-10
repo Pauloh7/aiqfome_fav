@@ -28,7 +28,7 @@ def list_by_cliente(db: Session, cliente_email: int) -> list[Favoritos]:
         list[Favoritos]: A lista de objetos favoritos encontrados.
     """
     return db.execute(
-        select(Favoritos).where(Favoritos.cliente_email == cliente_email).order_by(Favoritos.id.desc())
+        select(Favoritos).where(Favoritos.cliente_email == cliente_email)
     ).scalars().all()
 
 def list_produto()-> list[dict[str, Any]]:

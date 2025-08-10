@@ -65,7 +65,7 @@ async def delete_cliente(
     Rota que deleta um cliente existente no banco
     Args:
         db (Session): A sessão do banco de dados a ser usada para a deleção.
-        documento (str): O documento do cliente a ser deletado.
+        email (str): O email do cliente a ser deletado.
     Returns:
         dict: Mensagem de cliente deletado
     """
