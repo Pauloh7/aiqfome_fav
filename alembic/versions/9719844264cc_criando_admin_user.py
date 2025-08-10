@@ -34,7 +34,7 @@ def upgrade():
 
     api_key = str(uuid.uuid4())
 
-    roles_json = json.dumps(["admin"])  # <-- preparar o JSON
+    roles_json = json.dumps(["admin", "user"])  # <-- preparar o JSON
 
     conn.execute(
         text("""

@@ -3,7 +3,7 @@ from src.aiqfome_fav.models.base import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Numeric, ForeignKey, UniqueConstraint
 
-class Favorito(Base):
+class Favoritos(Base):
     __tablename__ = "favorito"
     __table_args__ = (
         UniqueConstraint("cliente_email", "product_id", name="uq_favorito_cliente_produto"),

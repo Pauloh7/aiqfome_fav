@@ -8,8 +8,8 @@ from src.aiqfome_fav.dal import crud_cliente
 from fastapi import APIRouter,Depends, HTTPException, status
 from src.aiqfome_fav.api.security.security import (get_current_user,require_roles,CurrentUser) 
 from aiqfome_fav.api.schema import FavoritoAdd, FavoritoOut
-from aiqfome_fav.services.fakestore import fetch_product
-from aiqfome_fav.dal import favoritos as fav_dal
+from aiqfome_fav.api.services.fakestore import fetch_product
+from aiqfome_fav.dal import crud_favoritos as fav_dal
 
 router = APIRouter()
 

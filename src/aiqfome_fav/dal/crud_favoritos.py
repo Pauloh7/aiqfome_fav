@@ -1,20 +1,20 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
-from aiqfome_fav.models.favorito import Favorito
+from aiqfome_fav.models.favoritos import Favoritos
 
-def get_by_client_and_product(db: Session, cliente_id: int, product_id: int) -> Favorito | None:
+def get_by_client_and_product(db: Session, cliente_id: int, product_id: int) -> Favoritos | None:
     return db.execute(
-        select(Favorito).where(Favorito.cliente_id == cliente_id, Favorito.product_id == product_id)
+        select(Favoritos).where(Favoritos.cliente_id == cliente_id, Favoritos.product_id == product_id)
     ).scalar_one_or_none()
 
-def list_by_client(db: Session, cliente_id: int) -> list[Favorito]:
+def list_by_client(db: Session, cliente_id: int) -> list[Favoritos]:
     return db.execute(
-        select(Favorito).where(Favorito.cliente_id == cliente_id).order_by(Favorito.id.desc())
+        select(Favoritos).where(Favoritos.cliente_id == cliente_id).order_by(Favoritos.id.desc())
     ).scalars().all()
 
-def create_from_product(db: Session, cliente_id: int, product: dict) -> Favorito:
+def create_from_product(db: Session, cliente_id: int, product: dict) -> Favoritos:
     rating = product.get("rating") or {}
-    fav = Favorito(
+    fav = Favoritos(
         cliente_id=cliente_id,
         product_id=product["id"],
         title=product["title"],
@@ -30,7 +30,7 @@ def create_from_product(db: Session, cliente_id: int, product: dict) -> Favorito
 
 def delete_by_client_and_product(db: Session, cliente_id: int, product_id: int) -> bool:
     res = db.execute(
-        delete(Favorito).where(Favorito.cliente_id == cliente_id, Favorito.product_id == product_id)
+        delete(Favoritos).where(Favoritos.cliente_id == cliente_id, Favoritos.product_id == product_id)
     )
     db.commit()
     return res.rowcount > 0
