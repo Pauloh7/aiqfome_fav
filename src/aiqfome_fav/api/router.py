@@ -112,14 +112,14 @@ async def search_email(
     """
     return crud_cliente.search_email(db_session, documento)
 
-@router.get("/", response_model=list[FavoritoOut])
+@router.get("/favoritos", response_model=list[FavoritoOut])
 async def list_favoritos(
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
 ):
     return fav_dal.list_by_client(db, _user.id)
 
-@router.post("/", response_model=FavoritoOut, status_code=201,)
+@router.post("/favoritos", response_model=FavoritoOut, status_code=201,)
 async def add_favorito(
     body: FavoritoAdd,
     db: Session = Depends(get_session_db),
@@ -136,7 +136,7 @@ async def add_favorito(
 
     return fav_dal.create_from_product(db, _user.id, product)
 
-@router.delete("/{product_id}", status_code=204,)
+@router.delete("favoritos/{product_id}", status_code=204,)
 async def remove_favorito(
     product_id: int,
     db: Session = Depends(get_session_db),
