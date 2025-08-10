@@ -17,5 +17,18 @@ class ClienteUnexpectedError(HTTPException):
 
 
 class DatabaseError(HTTPException):
-    def __init__(self, msg: str = "O documento inserido não é um CPF ou CNPJ válido"):
+    def __init__(self, msg: str = "O email inserido não é valido"):
         super().__init__(status_code=400, detail=msg)
+
+
+class FavoritosNotUnique (HTTPException):
+    def __init__(self, msg: str = "Produto já está na lista de favoritos"):
+        super().__init__(status_code=409, detail=msg)
+
+class FavoritosNotFound (HTTPException):
+    def __init__(self, msg: str = "Produto não encontrado"):
+        super().__init__(status_code=404, detail=msg)
+   
+class DeleteError (HTTPException):
+    def __init__(self, msg: str = "Não foi possivel deletar favorito"):
+        super().__init__(status_code=404, detail=msg)

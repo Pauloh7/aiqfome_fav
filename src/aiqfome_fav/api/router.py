@@ -8,8 +8,7 @@ from src.aiqfome_fav.dal import crud_cliente
 from fastapi import APIRouter,Depends, HTTPException, status
 from src.aiqfome_fav.api.security.security import (get_current_user,require_roles,CurrentUser) 
 from aiqfome_fav.api.schema import FavoritoAdd, FavoritoOut
-from aiqfome_fav.api.services.fakestore import fetch_product
-from aiqfome_fav.dal import crud_favoritos as fav_dal
+from aiqfome_fav.dal import crud_favoritos as favoritos_dal
 
 router = APIRouter()
 
@@ -117,7 +116,7 @@ async def list_favoritos(
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
 ):
-    return fav_dal.list_by_client(db, _user.id)
+    return favoritos_dal.list_by_client(db, _user.id)
 
 @router.post("/favoritos", response_model=FavoritoOut, status_code=201,)
 async def add_favorito(
@@ -125,16 +124,7 @@ async def add_favorito(
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
 ):
-    # evitar duplicado
-    if fav_dal.get_by_client_and_product(db, _user.id, body.product_id):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Produto já está na lista de favoritos")
-
-    # valida na API externa
-    product = await fetch_product(body.product_id)
-    if not product:
-        raise HTTPException(status_code=404, detail="Produto não encontrado na fonte externa")
-
-    return fav_dal.create_from_product(db, _user.id, product)
+    return favoritos_dal.create_from_product(db, _user.id,body.product_id)
 
 @router.delete("favoritos/{product_id}", status_code=204,)
 async def remove_favorito(
@@ -142,6 +132,5 @@ async def remove_favorito(
     db: Session = Depends(get_session_db),
     _user: CurrentUser = Depends(require_roles("user:cliente")),
 ):
-    ok = fav_dal.delete_by_client_and_product(db, _user.id, product_id)
-    if not ok:
-        raise HTTPException(status_code=404, detail="Favorito não encontrado")
+    return favoritos_dal.delete_by_client_and_product(db, _user.id, product_id)
+        

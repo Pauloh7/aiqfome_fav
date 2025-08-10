@@ -1,6 +1,5 @@
 from sqlalchemy.orm import Session
 from aiqfome_fav.models.cliente import Cliente
-from sqlalchemy.exc import IntegrityError
 from aiqfome_fav.api.exceptions import (
     ClienteNotFoundError,
     ClienteIntegrityError,
