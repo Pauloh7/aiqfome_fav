@@ -91,8 +91,8 @@ Content-Type: application/json
 
 {
     "nome": "Bruno",
-    "documento": "bruno@gmail.com",
-    "blocklist": "user:cliente"
+    "email": "bruno@gmail.com",
+    "roles": "user:cliente"
 }
 ```
 
