@@ -8,7 +8,7 @@ from aiqfome_fav.api.exceptions import (
 from aiqfome_fav.api import schema
 import re
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from src.aiqfome_fav.api.security.utils import generate_api_key
+from aiqfome_fav.api.security.utils import generate_api_key
 
 
 def email_validate(email: str) -> str:

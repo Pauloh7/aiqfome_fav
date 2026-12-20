@@ -59,5 +59,5 @@ def upgrade():
 
 def downgrade() -> None:
     conn = op.get_bind()
-    admin_email = os.getenv("SEED_ADMIN_EMAIL", "admin@local")
+    admin_email = os.getenv("SEED_ADMIN_EMAIL", "admin@local.com")
     conn.execute(text("DELETE FROM cliente WHERE email = :email"), {"email": admin_email})

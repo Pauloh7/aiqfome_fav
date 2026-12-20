@@ -9,7 +9,7 @@ start:
 # Rodar os testes dentro do container da API
 test: start
 	@echo "Rodando os testes..."
-	docker exec -e PYTHONPATH=/app -it api_aiqfome_fav poetry run pytest -s
+	docker exec api_aiqfome_fav poetry run pytest
 	$(MAKE) stop  # Para os containers após os testes
 	
 # Derrubar os containers depois dos testes

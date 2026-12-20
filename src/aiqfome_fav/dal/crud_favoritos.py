@@ -31,14 +31,14 @@ def list_by_cliente(db: Session, cliente_email: int) -> list[Favoritos]:
         select(Favoritos).where(Favoritos.cliente_email == cliente_email)
     ).scalars().all()
 
-def list_produto()-> list[dict[str, Any]]:
+async def list_produto() -> list[dict[str, Any]]:
     """
     Lista produtos que podem ser colocados como favoritos
     Args:
     Returns:
         list[dict]: A lista de produtos encontrados na apifakestore.
     """
-    return list_produtos()
+    return await list_produtos()
 
 def create_from_produto(db: Session, cliente_email: int, product: dict,rating:dict) -> Favoritos:
     """
@@ -75,8 +75,9 @@ def delete_by_cliente_and_produto(db: Session, cliente_email: int, product_id: i
         db (Session): A sessão do banco de dados a ser usada para a deleção.
         cliente_email (str): O email do cliente a ser consultado.
         product_id:id do produto a ser deletado dos favorito
-    Returns:
-        bool:true se sucesso false se nao
+    Raises:
+        FavoritosNotFound: Se o produto não está nos favoritos do cliente.
+        DeleteError: Se o banco não conseguiu apagar.
     """
     try:
         res = db.execute(
@@ -84,5 +85,8 @@ def delete_by_cliente_and_produto(db: Session, cliente_email: int, product_id: i
         )
         db.commit()
     except Exception as e:
-        return DeleteError()
+        db.rollback()
+        raise DeleteError() from e
+    if res.rowcount == 0:
+        raise FavoritosNotFound("Produto não está nos favoritos")
     

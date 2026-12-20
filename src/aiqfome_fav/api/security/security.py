@@ -42,3 +42,22 @@ def require_roles(*required: str) -> Callable[[CurrentUser], CurrentUser]:
             raise HTTPException(status_code=403, detail=f"Permissões faltando: {faltando}")
         return user
     return _dep
+
+
+ROLE_ADMIN = "admin:cliente"
+"""Role que pode ler e alterar qualquer cliente."""
+
+
+def exigir_proprio_ou_admin(user: CurrentUser, email: str) -> None:
+    """Barra o acesso aos dados de outro cliente, exceto para o admin.
+
+    Args:
+        user (CurrentUser): Usuário dono da API key da requisição.
+        email (str): E-mail do cliente que a requisição quer ler ou alterar.
+
+    Raises:
+        HTTPException: 403 se o e-mail não é o do usuário e ele não é admin.
+    """
+
+    if email != user.email and ROLE_ADMIN not in (user.roles or []):
+        raise HTTPException(status_code=403, detail="Acesso permitido só aos próprios dados.")

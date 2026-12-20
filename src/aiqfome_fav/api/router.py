@@ -4,12 +4,12 @@ from sqlalchemy.sql import text
 from aiqfome_fav.create_connection import get_session_db
 from typing import List
 from aiqfome_fav.api.schema import ClienteInputOutput, ClienteSearch,ClienteUpdate,FavoritoAdd, FavoritoOut,ProdutoOut
-from src.aiqfome_fav.dal import crud_cliente
+from aiqfome_fav.dal import crud_cliente
 from fastapi import APIRouter,Depends, HTTPException, status
-from src.aiqfome_fav.api.security.security import (get_current_user,require_roles,CurrentUser) 
+from aiqfome_fav.api.security.security import CurrentUser, exigir_proprio_ou_admin, require_roles
 from aiqfome_fav.dal import crud_favoritos
 from aiqfome_fav.api.exceptions  import FavoritosNotUnique,FavoritosNotFound,DeleteError
-from aiqfome_fav.api.services.fakestore import fetch_produto,list_produtos
+from aiqfome_fav.api.services.fakestore import fetch_produto
 
 router = APIRouter()
 
@@ -88,8 +88,11 @@ async def update_cliente(
         cliente_update (schema.ClienteUpdate): Input com os dados solicitados para atualização.
     Returns:
         ClienteInputOutput: O objeto cliente atualizado.
+    Raises:
+        HTTPException: 403 se o usuário não é o cliente nem admin.
     """
 
+    exigir_proprio_ou_admin(_user, email)
     return crud_cliente.update_cliente(db_session, email, cliente)
 
 
@@ -109,7 +112,9 @@ async def search_email(
     Raises:
         ClienteNotFoundError: Se nenhum cliente for encontrado.
         DatabaseError: Se o email for invalido.
+        HTTPException: 403 se o usuário não é o cliente nem admin.
     """
+    exigir_proprio_ou_admin(_user, email)
     return crud_cliente.search_email(db_session, email)
 
 @router.get("/favoritos", response_model=list[FavoritoOut])
@@ -157,11 +162,15 @@ async def add_favorito(
         body: parametros id do produto a ser adicionado e email do cliente
     Returns:
         FavoritoOut: O objeto favorito buscado no formato schema.FavoritoOut.
-    """ 
+    Raises:
+        HTTPException: 403 se o e-mail não é o do usuário e ele não é admin.
+        FavoritosNotFound: Se o produto não existe na FakeStoreAPI.
+    """
+    exigir_proprio_ou_admin(_user, body.email)
     product = await fetch_produto(body.product_id)
-    rating = product.get("rating") or {}
     if not product:
-            raise FavoritosNotFound()
+        raise FavoritosNotFound()
+    rating = product.get("rating") or {}
     return crud_favoritos.create_from_produto(db, body.email,product,rating)
 
 @router.delete("/favoritos/{product_id}", status_code=204,)

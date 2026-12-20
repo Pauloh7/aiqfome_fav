@@ -47,6 +47,11 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin d
 git clone git@github.com:Pauloh7/aiqfome_fav.git
 ```
 ## Executando Projeto
+##### Configurar o banco
+O `docker-compose` lê o usuário, a senha e a URL do banco de um arquivo `.env`, que não fica no repositório. Copie o modelo e troque a senha:
+```
+cp .env.example .env
+```
 ##### Buildar docker e subir aplicação com banco e api.
 * Abrir terminal ou powershell
 * Navegar até a pasta do projeto
@@ -58,6 +63,20 @@ docker-compose up --build
 ```
 docker exec -it api_aiqfome_fav poetry run alembic upgrade head
 ```
+## Autenticação e permissões
+
+Toda rota, menos `/status`, pede a API key do cliente no cabeçalho `X-API-Key` (ou no parâmetro `api_key`). Na primeira subida, a migração cria o admin (`admin@local.com`, ou `SEED_ADMIN_EMAIL`) e escreve a API key dele no log do container. Cada cliente criado pelo admin recebe a sua.
+
+| Ação | Quem pode |
+|---|---|
+| Criar e apagar cliente | Admin (`admin:cliente`) |
+| Listar clientes | Qualquer cliente (`user:cliente`) |
+| Ler e alterar um cadastro | O próprio cliente ou o admin |
+| Adicionar favorito | Na própria lista; o admin pode em qualquer uma |
+| Listar e remover favoritos | Os da própria lista |
+
+Os exemplos abaixo omitem o cabeçalho: acrescente `-H "X-API-Key: <sua chave>"` em cada chamada.
+
 ## Funcionalidades da API
 ### Criando um Cliente no Banco
 
@@ -461,6 +480,15 @@ Content-Type: application/json
 
 [
 ]
+
+## Executando os Testes
+
+Os testes usam um SQLite em memória e uma FakeStoreAPI falsa, então rodam sem Docker e sem rede:
+```
+poetry install
+poetry run pytest
+```
+Com os containers no ar, `make test` roda os mesmos testes dentro do container da API. O CI roda os testes e aplica as migrações do Alembic num PostgreSQL.
 
 ## Autor
 

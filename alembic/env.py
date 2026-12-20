@@ -1,9 +1,6 @@
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-import src.aiqfome_fav.models.favoritos
-import src.aiqfome_fav.models.cliente
-from src.aiqfome_fav.models.base import Base
 from alembic import context
 import os
 import sys
@@ -13,9 +10,14 @@ load_dotenv()
 
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
+
+import aiqfome_fav.models.favoritos  # noqa: E402,F401
+import aiqfome_fav.models.cliente  # noqa: E402,F401
+from aiqfome_fav.models.base import Base  # noqa: E402
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

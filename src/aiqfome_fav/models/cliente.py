@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Boolean, JSON, Text
 from sqlalchemy.orm import declarative_base, Mapped, mapped_column,relationship
-from src.aiqfome_fav.models.base import Base
+from aiqfome_fav.models.base import Base
 
 
 class Cliente(Base):

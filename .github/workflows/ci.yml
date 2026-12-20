@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pipx install poetry
+      - run: poetry install --no-interaction
+      - run: poetry run pytest -v
+
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: banco_aiqfome_fav
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/banco_aiqfome_fav
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pipx install poetry
+      - run: poetry install --no-interaction
+      - name: Alembic migrations run on PostgreSQL
+        run: poetry run alembic upgrade head
+      - name: Admin seeded by the migration
+        run: >
+          poetry run python -c "import os, sqlalchemy as sa;
+          e = sa.create_engine(os.environ['DATABASE_URL']);
+          n = e.connect().execute(sa.text('SELECT COUNT(*) FROM cliente')).scalar();
+          assert n == 1, n; print('admin ok')"

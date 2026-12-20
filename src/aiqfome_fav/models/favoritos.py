@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Boolean
-from src.aiqfome_fav.models.base import Base
+from aiqfome_fav.models.base import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Numeric, ForeignKey, UniqueConstraint
 
