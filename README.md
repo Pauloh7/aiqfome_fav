@@ -490,6 +490,10 @@ poetry run pytest
 ```
 Com os containers no ar, `make test` roda os mesmos testes dentro do container da API. O CI roda os testes e aplica as migrações do Alembic num PostgreSQL.
 
+## Licença
+
+O código está sob a [licença MIT](LICENSE).
+
 ## Autor
 
 [Paulo Henrique De Souza Gomes](https://www.linkedin.com/in/paulo-henrique-4a849139/)
